@@ -6,6 +6,7 @@
 World::World(const Level& level)
     : terrain_(level.terrain), player_(PlayerCreator{}.create(level.player)) {
     for (const auto position : level.boxes) boxes_.push_back(BoxCreator{}.create(position));
+    for (const auto& row : terrain_) goalCount_ += std::count(row.begin(), row.end(), Tile::Goal);
 }
 
 bool World::walkable(Position position) const {
@@ -41,17 +42,14 @@ bool World::move(Direction direction) {
     return true;
 }
 
+std::size_t World::occupiedGoalCount() const {
+    return std::count_if(boxes_.begin(), boxes_.end(), [this](const auto& box) {
+        return tile(box->position()) == Tile::Goal;
+    });
+}
+
 bool World::won() const {
-    bool hasGoal = false;
-    for (int row = 0; row < rows(); ++row) {
-        for (int col = 0; col < cols(); ++col) {
-            const Position position{row, col};
-            if (tile(position) != Tile::Goal) continue;
-            hasGoal = true;
-            if (!boxAt(position)) return false;
-        }
-    }
-    return hasGoal;
+    return goalCount_ > 0 && occupiedGoalCount() == goalCount_;
 }
 
 WorldMemento World::snapshot() const {

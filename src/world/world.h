@@ -16,6 +16,8 @@ public:
     std::size_t boxCount() const { return boxes_.size(); }
     const Entity& box(std::size_t index) const { return *boxes_.at(index); }
     std::size_t moves() const { return moves_; }
+    std::size_t goalCount() const { return goalCount_; }
+    std::size_t occupiedGoalCount() const;
     bool move(Direction direction);
     bool won() const;
     WorldMemento snapshot() const;
@@ -29,4 +31,5 @@ private:
     std::unique_ptr<Entity> player_;
     std::vector<std::unique_ptr<Entity>> boxes_;
     std::size_t moves_ = 0;
+    std::size_t goalCount_ = 0;
 };

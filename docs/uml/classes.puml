@@ -9,6 +9,8 @@ class Game {
 class World {
   +move(direction: Direction): bool
   +won(): bool
+  +goalCount(): size_t
+  +occupiedGoalCount(): size_t
   +snapshot(): WorldMemento
   +restore(snapshot: WorldMemento)
 }
@@ -75,7 +77,9 @@ Observer ..> GameEvent
 Game *-- "1..*" Observer
 Game ..> GameEvent : emits
 
-class Renderer
+class Renderer {
+  +draw(world: World, hud: GameEvent, lastLevel: bool, width: int, height: int)
+}
 class AppearanceFactory {
   +get(id: AppearanceId): EntityAppearance
 }

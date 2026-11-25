@@ -6,10 +6,10 @@
 
 class Renderer {
 public:
-    void draw(const World& world, const GameEvent& hud, bool lastLevel);
+    void draw(const World& world, const GameEvent& hud, bool lastLevel, int width, int height);
 
 private:
-    void drawEntity(const Entity& entity, Rectangle cell);
+    void drawEntity(const Entity& entity, Rectangle cell, Color tint);
 
     AppearanceFactory appearances_;
 };

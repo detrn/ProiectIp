@@ -20,7 +20,7 @@ std::optional<Action> actionForKey(int key) {
 }
 
 struct Window {
-    Window() { InitWindow(620, 520, "Sokoban"); }
+    Window() { InitWindow(760, 620, "Sokoban"); }
     ~Window() { CloseWindow(); }
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
@@ -35,9 +35,11 @@ int main(int argc, char** argv) {
                    LevelLoader::load("assets/levels/03.txt")});
         game.addObserver(std::make_unique<LoggerObserver>(std::clog));
 
+        SetConfigFlags(FLAG_WINDOW_RESIZABLE);
         if (smoke) SetConfigFlags(FLAG_WINDOW_HIDDEN);
         Window window;
         if (!IsWindowReady()) return 1;
+        SetWindowMinSize(520, 420);
         Renderer renderer;
         SetTargetFPS(60);
         while (!WindowShouldClose()) {
@@ -45,7 +47,7 @@ int main(int argc, char** argv) {
                 if (const auto action = actionForKey(key)) game.handle(*action);
             }
             BeginDrawing();
-            renderer.draw(game.world(), game.hud(), game.lastLevel());
+            renderer.draw(game.world(), game.hud(), game.lastLevel(), GetScreenWidth(), GetScreenHeight());
             EndDrawing();
             if (smoke) break;
         }

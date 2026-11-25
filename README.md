@@ -1,6 +1,6 @@
 # Sokoban
 
-Joc de puzzle pe grilă, scris în C++17 cu raylib. Împinge cutiile până când fiecare țintă este ocupată. Jocul are trei niveluri.
+Joc de puzzle pe grilă, scris în C++17 cu raylib. Împinge câte o cutie până când fiecare țintă este ocupată. Contorul `Goals` arată progresul, iar cutiile aflate pe ținte devin verzi. Tabla se redimensionează odată cu fereastra.
 
 ## Compilare și rulare
 
@@ -28,6 +28,12 @@ Pentru o verificare rapidă a aplicației, `./build/roboban --smoke` deschide o 
 
 ## Niveluri și arhitectură
 
+| Nivel | Tablă | Cutii | Obstacolul principal |
+| --- | --- | --- | --- |
+| 1 | 9 × 9 | 2 | Cutiile traversează o intersecție comună și trebuie întoarse spre două camere. |
+| 2 | 9 × 11 | 3 | Cutiile împart căile spre țintele din dreapta. Spațiul rămas în jurul lor contează. |
+| 3 | 11 × 13 | 4 | Coridoarele leagă zone îndepărtate, iar unele împingeri cer ocoluri pentru a ajunge în spatele cutiei. |
+
 Fișierele din `assets/levels/` conțin câte un rând de caractere pentru fiecare rând al tablei. `0` înseamnă podea, `1` perete, `2` jucător, `3` cutie și `4` țintă. Nivelurile trebuie să fie dreptunghiulare, să conțină exact un jucător, cel puțin o țintă și suficiente cutii pentru toate țintele.
 
-Vezi [arhitectura și dependențele](docs/architecture.md), [diagramele UML](docs/uml/) și [planul și rezultatele testelor](docs/tests/validation.md).
+Vezi [rolul celor cinci șabloane GoF și dependențele între pachete](docs/architecture.md), [diagramele UML](docs/uml/) și [planul și rezultatele testelor](docs/tests/validation.md).

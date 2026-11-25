@@ -4,11 +4,13 @@
 #include "commands/command.h"
 #include "entities/entity_creator.h"
 #include "game.h"
+#include <array>
 #include <fstream>
 #include <sstream>
+#include <string_view>
 
 namespace {
-Level corridor() { return LevelLoader::load("assets/levels/01.txt"); }
+Level corridor() { return LevelLoader::load("tests/fixtures/corridor.txt"); }
 
 class RecordingObserver final : public Observer {
 public:
@@ -85,16 +87,20 @@ TEST_CASE("World counts successful steps and blocks walls and board edges") {
 
 TEST_CASE("MoveCommand pushes a box, wins and permits Memento restoration") {
     World world(corridor());
+    CHECK(world.goalCount() == 1);
+    CHECK(world.occupiedGoalCount() == 0);
     const auto before = world.snapshot();
     const MoveCommand move(Direction::Right);
     const Command& command = move;
     REQUIRE(command.execute(world));
     CHECK(world.won());
+    CHECK(world.occupiedGoalCount() == 1);
     CHECK(world.player().position() == Position{2, 3});
     CHECK(world.box(0).position() == Position{2, 4});
     CHECK(world.moves() == 1);
     world.restore(before);
     CHECK_FALSE(world.won());
+    CHECK(world.occupiedGoalCount() == 0);
     CHECK(world.player().position() == Position{2, 2});
     CHECK(world.box(0).position() == Position{2, 3});
     CHECK(world.moves() == 0);
@@ -154,28 +160,39 @@ TEST_CASE("Observers receive typed events synchronously and independently") {
 }
 
 TEST_CASE("All bundled levels are solvable and transitions clear history") {
-    Game game({corridor(), LevelLoader::load("assets/levels/02.txt"),
+    Game game({LevelLoader::load("assets/levels/01.txt"), LevelLoader::load("assets/levels/02.txt"),
                LevelLoader::load("assets/levels/03.txt")});
+    constexpr std::array<std::string_view, 3> solutions{
+        "URULDLUUUULLDRRRLDDRRUU",
+        "URLLLLUUURRRRDDDLLUULURRURRDDLUDDDRDRULU",
+        "UULDUULLRRURRDLDDDLULLULUDLUUDRRULLLLRRUUURULLRDDLLLDDRDDDLLUURURDDUURRDDDLLL"
+    };
+    constexpr std::string_view directions = "UDLR";
+    constexpr std::array actions{Action::Up, Action::Down, Action::Left, Action::Right};
+
     game.handle(Action::NextLevel);
     CHECK(game.hud().level == 1);
-    game.handle(Action::Right);
-    REQUIRE(game.world().won());
-    game.handle(Action::NextLevel);
-    CHECK(game.hud().level == 2);
-    game.handle(Action::Undo);
-    CHECK(game.hud().type == EventType::LevelLoaded);
-    CHECK(game.world().moves() == 0);
-    for (Action action : {Action::Down, Action::Up, Action::Right, Action::Right, Action::Down}) {
-        game.handle(action);
+    for (std::size_t level = 0; level < solutions.size(); ++level) {
+        CAPTURE(level + 1);
+        REQUIRE(game.hud().level == level + 1);
+        CHECK(game.world().boxCount() == level + 2);
+        CHECK(game.world().goalCount() == game.world().boxCount());
+        CHECK(game.world().occupiedGoalCount() == 0);
+        game.handle(Action::Undo);
+        CHECK(game.hud().type == EventType::LevelLoaded);
+        CHECK(game.world().moves() == 0);
+
+        for (char step : solutions[level]) {
+            const auto direction = directions.find(step);
+            REQUIRE(direction != std::string_view::npos);
+            game.handle(actions[direction]);
+        }
+        CHECK(game.world().moves() == solutions[level].size());
+        CHECK(game.world().occupiedGoalCount() == game.world().goalCount());
+        REQUIRE(game.world().won());
+        game.handle(Action::NextLevel);
     }
-    REQUIRE(game.world().won());
-    game.handle(Action::NextLevel);
-    CHECK(game.hud().level == 3);
-    for (Action action : {Action::Right, Action::Up, Action::Down, Action::Right, Action::Right}) {
-        game.handle(action);
-    }
-    REQUIRE(game.world().won());
     CHECK(game.lastLevel());
-    game.handle(Action::NextLevel);
-    CHECK(game.hud().level == 3);
+    CHECK(game.hud().won);
+    CHECK(game.hud().level == solutions.size());
 }
