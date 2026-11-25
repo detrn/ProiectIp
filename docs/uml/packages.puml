@@ -1,0 +1,31 @@
+@startuml
+skinparam packageStyle rectangle
+package "Aplicație" as App
+package "Game" as Game
+package "Rendering" as Rendering
+package "World" as World
+package "Commands" as Commands
+package "History" as History
+package "Observers" as Observers
+package "Entities" as Entities
+package "Grid" as Grid
+
+App ..> Game
+App ..> Rendering
+Game ..> Commands
+Game ..> History
+Game ..> Observers
+Game ..> World
+Rendering ..> World
+Rendering ..> Observers
+Rendering ..> Entities
+Rendering ..> Grid
+World ..> Entities
+World ..> History
+World ..> Grid
+Commands ..> World
+Commands ..> Grid
+History ..> Grid
+Entities ..> Grid
+Game ..> Grid
+@enduml

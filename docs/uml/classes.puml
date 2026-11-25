@@ -1,0 +1,92 @@
+@startuml
+hide empty members
+
+class Game {
+  +handle(action: Action)
+  +addObserver(observer)
+  -notify(type: EventType)
+}
+class World {
+  +move(direction: Direction): bool
+  +won(): bool
+  +snapshot(): WorldMemento
+  +restore(snapshot: WorldMemento)
+}
+class Level
+class LevelLoader {
+  +load(path): Level
+}
+enum Tile
+abstract class Entity {
+  +position(): Position
+  +appearance(): AppearanceId
+}
+class Player
+class Box
+
+abstract class EntityCreator {
+  {abstract} +create(position: Position): unique_ptr<Entity>
+}
+class PlayerCreator
+class BoxCreator
+Entity <|-- Player
+Entity <|-- Box
+EntityCreator <|-- PlayerCreator
+EntityCreator <|-- BoxCreator
+PlayerCreator ..> Player : creates
+BoxCreator ..> Box : creates
+World ..> PlayerCreator
+World ..> BoxCreator
+World *-- "1" Player
+World *-- "0..*" Box
+World *-- "*" Tile
+LevelLoader ..> Level : parses
+World ..> Level : constructs from
+Game *-- "1..*" Level
+Game *-- World
+
+abstract class Command {
+  {abstract} +execute(world: World): bool
+}
+class MoveCommand
+Command <|-- MoveCommand
+Command ..> World
+Game ..> MoveCommand
+
+class History
+class WorldMemento {
+  -player: Position
+  -boxes: vector<Position>
+  -moves: size_t
+}
+Game *-- History
+History *-- "*" WorldMemento
+World ..> WorldMemento : creates and restores
+
+abstract class Observer {
+  {abstract} +onEvent(event: GameEvent)
+}
+class HUDObserver
+class LoggerObserver
+class GameEvent
+Observer <|-- HUDObserver
+Observer <|-- LoggerObserver
+Observer ..> GameEvent
+Game *-- "1..*" Observer
+Game ..> GameEvent : emits
+
+class Renderer
+class AppearanceFactory {
+  +get(id: AppearanceId): EntityAppearance
+}
+class EntityAppearance {
+  -texture: Texture2D
+}
+enum AppearanceId
+Renderer *-- AppearanceFactory
+Renderer ..> World
+Renderer ..> GameEvent
+AppearanceFactory *-- "*" EntityAppearance : cached by ID
+AppearanceFactory ..> AppearanceId
+Entity ..> AppearanceId
+@enduml
